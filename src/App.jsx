@@ -32,9 +32,12 @@ export function App() {
   // API Key config state
   const [apiConfig, setApiConfig] = useState(getStoredApiConfig());
 
-  // Watch for API key changes in localStorage
-  const handleApiConfigChange = () => {
-    setApiConfig(getStoredApiConfig());
+  // Handle API key changes in memory
+  const handleApiConfigChange = (newProvider, newApiKey) => {
+    setApiConfig({
+      provider: newProvider,
+      apiKey: newApiKey
+    });
   };
 
   // Scenario Trigger Handlers
@@ -285,6 +288,8 @@ export function App() {
                 onProfileChange={setUserProfile}
                 onPathHighlight={setHighlightedPath}
                 isApiConfigured={isApiConfigured}
+                apiKey={apiConfig.apiKey}
+                provider={apiConfig.provider}
               />
             )}
 

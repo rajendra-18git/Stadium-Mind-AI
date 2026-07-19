@@ -1,0 +1,10 @@
+# Local env files
+.env
+.env.*
+.runtimeconfig.json
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log

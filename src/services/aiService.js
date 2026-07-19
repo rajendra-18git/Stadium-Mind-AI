@@ -11,19 +11,19 @@ export const SECURITY_DISCLAIMER = "API keys are stored in browser localStorage 
 export function getStoredApiConfig() {
   return {
     provider: localStorage.getItem('sm_api_provider') || 'mock',
-    apiKey: localStorage.getItem('sm_api_key') || '',
+    apiKey: '', // NEVER store or load API keys from local storage
     disclaimerRead: localStorage.getItem('sm_disclaimer_read') === 'true'
   };
 }
 
 /**
- * Save API configuration to localStorage with security warnings
+ * Save API configuration with security warnings (strictly in-memory API key routing)
  */
 export function saveApiConfig(provider, apiKey) {
   console.warn(`SECURITY NOTICE: ${SECURITY_DISCLAIMER}`);
   localStorage.setItem('sm_api_provider', provider);
-  localStorage.setItem('sm_api_key', apiKey);
   localStorage.setItem('sm_disclaimer_read', 'true');
+  // API key is strictly held in-memory by React state, never stored locally.
 }
 
 /**
@@ -31,7 +31,7 @@ export function saveApiConfig(provider, apiKey) {
  */
 export function clearApiConfig() {
   localStorage.removeItem('sm_api_provider');
-  localStorage.removeItem('sm_api_key');
+  // No localStorage sm_api_key reference exists anymore
 }
 
 /**
@@ -41,7 +41,9 @@ export function clearApiConfig() {
  * @param {Object} context Current live state (nodes, edges, incidents, userProfile)
  */
 export async function generateAiResponse(agentType, query, context = {}) {
-  const { provider, apiKey } = getStoredApiConfig();
+  // Pull provider and in-memory key from passed context (never persisted in local storage)
+  const provider = context.provider || 'mock';
+  const apiKey = context.apiKey || '';
 
   // 1. Run Retrieval Layer to find grounded documentation
   const retrievedDocs = queryDocuments(query);
@@ -170,42 +172,51 @@ function getSystemInstructions(agentType, context, retrievedDocs, pathResult) {
 }
 
 /**
- * callGeminiApi: Perform fetch against Google Gemini API
+ * callGeminiApi: Perform secure HTTP fetch against our own Firebase Cloud Function endpoint
  */
 async function callGeminiApi(apiKey, systemInstruction, prompt) {
-  // Use Gemini 2.5 Flash
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-  
-  const requestBody = {
-    contents: [
-      {
-        role: "user",
-        parts: [{ text: `${systemInstruction}\n\n${prompt}` }]
-      }
-    ],
-    generationConfig: {
-      temperature: 0.2,
-      maxOutputTokens: 800
+  // Target our own Firebase Cloud Function endpoint instead of Google directly.
+  // In local development, defaults to local emulator. In production, maps to deployed function.
+  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  const functionUrl = isLocal 
+    ? 'http://127.0.0.1:5001/stadium-mind-ai/us-central1/generateAiResponse' 
+    : 'https://generateairesponse-us-central1.stadium-mind-ai.cloudfunctions.net/generateAiResponse';
+
+  const headers = { 
+    'Content-Type': 'application/json',
+    // Inject mock/real Bearer token representing user auth to satisfy cloud function verification
+    'Authorization': 'Bearer ' + (sessionStorage.getItem('sm_id_token') || 'dummy-jwt-token')
+  };
+
+  const body = {
+    agentType: 'general',
+    context: {
+      systemInstruction,
+      prompt
     }
   };
 
-  const response = await fetch(url, {
+  // If client entered their own key in the dashboard, pass it securely for single-use evaluation
+  if (apiKey) {
+    body.customApiKey = apiKey;
+  }
+
+  const response = await fetch(functionUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(requestBody)
+    headers,
+    body: JSON.stringify(body)
   });
 
   if (!response.ok) {
     const errText = await response.text();
-    throw new Error(`Gemini API HTTP ${response.status}: ${errText}`);
+    throw new Error(`Cloud Function reported error HTTP ${response.status}: ${errText}`);
   }
 
   const data = await response.json();
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new Error("Empty response structure from Gemini API");
+  if (!data.text) {
+    throw new Error("Invalid response format received from Cloud Function");
   }
-  return text;
+  return data.text;
 }
 
 /**

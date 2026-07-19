@@ -8,7 +8,9 @@ export function FanApp({
   userProfile = {}, 
   onProfileChange = null, 
   onPathHighlight = null,
-  isApiConfigured = false
+  isApiConfigured = false,
+  apiKey = '',
+  provider = 'mock'
 }) {
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([
@@ -47,7 +49,9 @@ export function FanApp({
         nodes,
         edges,
         incidents,
-        userProfile
+        userProfile,
+        apiKey,
+        provider
       };
 
       // Call AI Service

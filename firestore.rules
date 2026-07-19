@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to verify custom user claim (role)
+    function hasRole(role) {
+      return isAuthenticated() && request.auth.token.role == role;
+    }
+
+    // Helper to check if user has staff or organizer privileges
+    function isStaffOrOrganizer() {
+      return hasRole('staff') || hasRole('organizer');
+    }
+
+    // Public data: gate status, occupancy
+    match /gates/{gateId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaffOrOrganizer();
+    }
+    
+    match /occupancy/{occupancyId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaffOrOrganizer();
+    }
+
+    // Operational writes: incidents, tasks, gate changes
+    match /incidents/{incidentId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaffOrOrganizer();
+    }
+
+    match /tasks/{taskId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaffOrOrganizer();
+    }
+
+    match /gate_changes/{changeId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaffOrOrganizer();
+    }
+    
+    // Default fallback: deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

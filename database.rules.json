@@ -1,0 +1,27 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null && (auth.token.role === 'staff' || auth.token.role === 'organizer')",
+    
+    "gates": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'staff' || auth.token.role === 'organizer')"
+    },
+    "occupancy": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'staff' || auth.token.role === 'organizer')"
+    },
+    "incidents": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'staff' || auth.token.role === 'organizer')"
+    },
+    "tasks": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'staff' || auth.token.role === 'organizer')"
+    },
+    "gate_changes": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'staff' || auth.token.role === 'organizer')"
+    }
+  }
+}

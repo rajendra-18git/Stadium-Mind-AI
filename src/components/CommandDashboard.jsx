@@ -20,7 +20,7 @@ export function CommandDashboard({
   const handleSaveConfig = () => {
     saveApiConfig(provider, keyInput);
     if (onApiConfigChange) {
-      onApiConfigChange();
+      onApiConfigChange(provider, keyInput);
     }
     setShowConfigAlert(true);
     setTimeout(() => setShowConfigAlert(false), 4000);
@@ -31,7 +31,7 @@ export function CommandDashboard({
     setKeyInput('');
     setProvider('mock');
     if (onApiConfigChange) {
-      onApiConfigChange();
+      onApiConfigChange('mock', '');
     }
   };
 
@@ -39,7 +39,13 @@ export function CommandDashboard({
     if (!consoleQuery.trim()) return;
     setLoading(true);
     try {
-      const context = { nodes, edges, incidents };
+      const context = { 
+        nodes, 
+        edges, 
+        incidents,
+        apiKey: apiConfig.apiKey,
+        provider: apiConfig.provider
+      };
       const response = await generateAiResponse('organizer-decision', consoleQuery, context);
       setConsoleResponse(response);
     } catch (err) {
