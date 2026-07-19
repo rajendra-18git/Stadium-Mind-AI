@@ -2,7 +2,8 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { SimulatorControls, SCENARIOS } from './SimulatorControls.jsx';
+import { SimulatorControls } from './SimulatorControls.jsx';
+import { SCENARIOS } from '../services/scenarios.js';
 
 describe('SimulatorControls Component', () => {
   it('should render all available scenarios', () => {

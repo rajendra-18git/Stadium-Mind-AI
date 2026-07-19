@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { generateAiResponse, SECURITY_DISCLAIMER, saveApiConfig, clearApiConfig, getStoredApiConfig } from '../services/aiService';
+import { generateAiResponse, SECURITY_DISCLAIMER, saveApiConfig, clearApiConfig } from '../services/aiService';
 
 export function CommandDashboard({ 
   incidents = [], 

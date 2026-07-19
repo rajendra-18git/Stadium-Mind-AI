@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { generateAiResponse, SECURITY_DISCLAIMER } from '../services/aiService';
 
 export function FanApp({ 
@@ -112,8 +112,6 @@ export function FanApp({
       onProfileChange({ ...userProfile, language: e.target.value });
     }
   };
-
-  const currentLocName = nodes.find(n => n.id === userProfile.location)?.name || 'Not Set';
 
   return (
     <div className="fan-app-mockup">

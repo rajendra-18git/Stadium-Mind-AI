@@ -1,6 +1,6 @@
 import React from 'react';
 
-export function StadiumMap({ 
+export const StadiumMap = React.memo(function StadiumMap({ 
   nodes = [], 
   edges = [], 
   highlightedPath = null, 
@@ -331,4 +331,4 @@ export function StadiumMap({
       </svg>
     </div>
   );
-}
+});

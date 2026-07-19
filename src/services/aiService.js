@@ -19,7 +19,7 @@ export function getStoredApiConfig() {
 /**
  * Save API configuration with security warnings (strictly in-memory API key routing)
  */
-export function saveApiConfig(provider, apiKey) {
+export function saveApiConfig(provider, _apiKey) {
   console.warn(`SECURITY NOTICE: ${SECURITY_DISCLAIMER}`);
   localStorage.setItem('sm_api_provider', provider);
   localStorage.setItem('sm_disclaimer_read', 'true');
@@ -53,7 +53,7 @@ export async function generateAiResponse(agentType, query, context = {}) {
   let pathResult = null;
   if (agentType === 'fan-nav' && context.userProfile) {
     const startId = context.userProfile.location || 'gate-a';
-    const endId = findTargetNodeId(query, context.nodes);
+    const endId = findTargetNodeId(query);
     
     if (endId && startId !== endId) {
       pathResult = findShortestPath(
@@ -99,7 +99,7 @@ export async function generateAiResponse(agentType, query, context = {}) {
 /**
  * Find destination node based on query keywords
  */
-function findTargetNodeId(query, nodes = []) {
+function findTargetNodeId(query) {
   const queryLower = query.toLowerCase();
   
   if (queryLower.includes('sec-101') || queryLower.includes('section 101')) return 'sec-101';
@@ -284,7 +284,6 @@ function runOfflineSimulation(agentType, query, context, retrievedDocs, pathResu
       text = directionText;
       thoughtTrace += "4. Formulated conversational wayfinding path coordinates.";
     } else if (queryLower.includes('food') || queryLower.includes('halal') || queryLower.includes('pizza')) {
-      const foodDoc = retrievedDocs.find(d => d.id === 'su-501');
       text = `We have multiple dining options inside the stadium concourse:
 • Halal Food Corner (near the North Elevator)
 • World Pizza Cup (near the South Ramp)

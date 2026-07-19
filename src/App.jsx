@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { StadiumMap } from './components/StadiumMap';
 import { StadiumMapBoundary } from './components/StadiumMapBoundary';
 import { SimulatorControls } from './components/SimulatorControls';
-import { FanApp } from './components/FanApp';
-import { CommandDashboard } from './components/CommandDashboard';
-import { StaffPanel } from './components/StaffPanel';
-import { SustainabilityTransit } from './components/SustainabilityTransit';
 import { stadiumNodes, stadiumEdges } from './services/stadiumGraph';
 import { getStoredApiConfig } from './services/aiService';
+
+const CommandDashboard = lazy(() => import('./components/CommandDashboard'));
+const FanApp = lazy(() => import('./components/FanApp'));
+const StaffPanel = lazy(() => import('./components/StaffPanel'));
+const SustainabilityTransit = lazy(() => import('./components/SustainabilityTransit'));
 
 export function App() {
   // Navigation tabs
@@ -268,43 +269,49 @@ export function App() {
 
           {/* Dynamic Tab Body rendering selected view */}
           <div className="tab-view-content-wrapper">
-            {activeTab === 'command' && (
-              <CommandDashboard 
-                incidents={incidents}
-                onResolveIncident={resolveIncident}
-                nodes={nodes}
-                edges={edges}
-                apiConfig={apiConfig}
-                onApiConfigChange={handleApiConfigChange}
-              />
-            )}
+            <Suspense fallback={
+              <div className="card" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px', color: 'var(--text-muted)' }}>
+                <span className="animate-pulse">Loading module...</span>
+              </div>
+            }>
+              {activeTab === 'command' && (
+                <CommandDashboard 
+                  incidents={incidents}
+                  onResolveIncident={resolveIncident}
+                  nodes={nodes}
+                  edges={edges}
+                  apiConfig={apiConfig}
+                  onApiConfigChange={handleApiConfigChange}
+                />
+              )}
 
-            {activeTab === 'fan' && (
-              <FanApp 
-                nodes={nodes}
-                edges={edges}
-                incidents={incidents}
-                userProfile={userProfile}
-                onProfileChange={setUserProfile}
-                onPathHighlight={setHighlightedPath}
-                isApiConfigured={isApiConfigured}
-                apiKey={apiConfig.apiKey}
-                provider={apiConfig.provider}
-              />
-            )}
+              {activeTab === 'fan' && (
+                <FanApp 
+                  nodes={nodes}
+                  edges={edges}
+                  incidents={incidents}
+                  userProfile={userProfile}
+                  onProfileChange={setUserProfile}
+                  onPathHighlight={setHighlightedPath}
+                  isApiConfigured={isApiConfigured}
+                  apiKey={apiConfig.apiKey}
+                  provider={apiConfig.provider}
+                />
+              )}
 
-            {activeTab === 'staff' && (
-              <StaffPanel 
-                incidents={incidents}
-                onResolveIncident={resolveIncident}
-              />
-            )}
+              {activeTab === 'staff' && (
+                <StaffPanel 
+                  incidents={incidents}
+                  onResolveIncident={resolveIncident}
+                />
+              )}
 
-            {activeTab === 'eco' && (
-              <SustainabilityTransit 
-                incidents={incidents}
-              />
-            )}
+              {activeTab === 'eco' && (
+                <SustainabilityTransit 
+                  incidents={incidents}
+                />
+              )}
+            </Suspense>
           </div>
 
         </section>
